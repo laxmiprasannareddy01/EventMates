@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>st. EVENTS — Find Your People</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2033;--muted:#6b7089;--line:#e6e8f0;--brand:#6c5ce7;--pink:#ee5a8f;--me:#6c5ce7;--them:#eef0f7;--grad:linear-gradient(120deg,#5b7cff,#a06cf0 55%,#ff7a59)}
+[data-theme=dark]{--bg:#12131c;--card:#1b1d2b;--ink:#eceef8;--muted:#9a9eb8;--line:#2a2d40;--them:#262940}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:12px 28px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;gap:8px;align-items:center;font-size:20px;text-decoration:none;color:var(--ink)}
+.brand span{color:var(--pink)}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.nav{padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:500;position:relative}
+.nav.active{background:#6c5ce71a;color:var(--brand);font-weight:600}
+.dot{display:none;width:8px;height:8px;border-radius:50%;background:var(--pink);position:absolute;top:6px;right:6px}.dot.on{display:block}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{padding:10px 18px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-gradient{background:var(--grad);color:#fff}
+.btn-outline{border:1.5px solid var(--line);background:var(--card)}
+.btn-white{background:#fff;color:var(--brand)}
+.btn-danger{border:1.5px solid #e5536b55;color:#d6336c;background:var(--card)}
+.btn-sm{padding:6px 12px;font-size:13px;border-radius:10px}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+.page{display:none}.page.show{display:block}
+h2{font-size:26px;letter-spacing:-.02em}
+.muted{color:var(--muted)}.sm{font-size:12px}.g6{display:flex;gap:6px;flex-wrap:wrap}.big{font-size:26px}
+.hero{background:var(--grad);color:#fff;border-radius:28px;padding:48px;display:flex;justify-content:space-between;align-items:center;gap:24px;overflow:hidden}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.03em;font-weight:800;margin:10px 0 14px}
+.hero h1 span{color:#ffd978}.hero p{opacity:.92;margin-bottom:22px}
+.hero-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.hero-note{background:#fff;color:var(--ink);padding:10px 16px;border-radius:14px;font-weight:600;font-size:14px;margin-top:8px}
+.hero-emoji{font-size:84px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;margin:32px 0 16px;gap:12px;flex-wrap:wrap}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.search{flex:1;min-width:200px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+select.search{flex:none;min-width:130px;padding:9px 12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:4px}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.ev .top{display:flex;justify-content:space-between;align-items:center}.ev .em{font-size:34px}
+.ev h3{margin:4px 0 2px;font-size:17px;cursor:pointer}.ev h3:hover{color:var(--brand)}
+.ev .row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;gap:6px;flex-wrap:wrap}
+.heart{font-size:22px;color:var(--pink)}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#6c5ce71a;color:var(--brand)}
+.banner{padding:12px 16px;border-radius:14px;background:#6c5ce714;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.match{padding:26px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#6c5ce714,#ee5a8f14)}
+.squad-item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left}
+.squad-item:hover{background:var(--them)}.squad-item.active{background:#6c5ce714;border-color:#6c5ce744}
+.av{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;color:#fff;font-size:14px;flex:none}
+.stack{display:flex}.stack .av{width:28px;height:28px;font-size:11px;margin-left:-8px;border:2px solid var(--card)}.stack .av:first-child{margin-left:0}
+.chat-wrap{display:grid;grid-template-columns:270px 1fr;min-height:620px;overflow:hidden}
+.chat-side{border-right:1px solid var(--line);padding:12px;overflow:auto}
+.chat-main{display:flex;flex-direction:column;min-width:0}
+.chat-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;background:var(--them);padding:4px;border-radius:12px}
+.tab{padding:6px 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}.tab.on{background:var(--card);color:var(--ink)}
+.pin{margin:12px 18px 0;padding:10px 14px;border-radius:12px;background:#ffd97833;font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.msgs{flex:1;overflow:auto;padding:18px 24px;display:flex;flex-direction:column;gap:8px;max-height:390px;min-height:240px}
+.day{align-self:center;font-size:12px;color:var(--muted);margin:6px 0}
+.msg{max-width:74%;padding:9px 13px;border-radius:16px;background:var(--them);position:relative;word-wrap:break-word}
+.msg .who{font-size:12px;font-weight:700;margin-bottom:2px}
+.msg time{display:block;font-size:11px;opacity:.65;margin-top:3px}
+.msg.me{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:4px}.msg:not(.me){border-bottom-left-radius:4px}
+.react{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.react button,.picker button{font-size:12px;padding:2px 8px;border-radius:999px;background:#00000018;border:1px solid transparent}
+.react button.mine{border-color:var(--pink)}
+.picker{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.picker button{font-size:15px}
+.opt{display:flex;justify-content:space-between;width:100%;gap:12px;margin-top:6px;padding:7px 10px;border-radius:10px;background:#00000018;text-align:left;font-size:13px}
+.typing{font-size:13px;color:var(--muted);padding:0 18px 6px;min-height:22px}
+.tools,.quick{display:flex;gap:8px;padding:0 18px 8px;overflow-x:auto}
+.tools button,.quick button{white-space:nowrap;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.composer{display:flex;gap:8px;padding:0 18px}
+.composer textarea{flex:1;resize:none;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);height:48px}
+.safe{font-size:12px;color:var(--muted);padding:8px 18px 14px}
+.mem-form{display:grid;gap:10px;padding:18px;border-bottom:1px solid var(--line)}
+.mem-form input[type=text]{padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.err{color:#d6336c;font-size:13px;min-height:18px}
+.mem-grid{padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.mem{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
+.mem .pic{height:130px;display:grid;place-items:center;font-size:44px;background:var(--grad);color:#fff}
+.mem img{width:100%;height:130px;object-fit:cover;cursor:zoom-in;display:block}
+.mem .b{padding:10px 12px;font-size:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.mem .m{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-top:8px;gap:6px}
+.empty{padding:44px 18px;text-align:center;color:var(--muted)}
+.mbg{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:40;padding:16px}.mbg.on{display:grid}
+.mbox{background:var(--card);border-radius:22px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto;position:relative}
+.mbox .x{position:absolute;right:14px;top:10px;font-size:20px}
+.mbox img.full{width:100%;border-radius:14px;margin-top:10px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent}.sw.on{border-color:var(--ink)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw}.toast.on{opacity:1}
+@media(max-width:760px){.chat-wrap{grid-template-columns:1fr}.chat-side{border-right:0;border-bottom:1px solid var(--line);max-height:180px}.hero{padding:28px}.hero-emoji{display:none}.topbar{padding:10px 14px}.msg{max-width:88%}.msgs{padding:16px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" data-a="go" data-v="feed"><span>✦</span> st. <b>EVENTS</b></a>
+  <nav>
+    <button class="nav active" data-a="go" data-v="feed" data-page="feed">Discover</button>
+    <button class="nav" data-a="go" data-v="teams" data-page="teams">Squads</button>
+    <button class="nav" data-a="go" data-v="chat" data-page="chat">Squad Chat</button>
+    <button class="nav" data-a="go" data-v="notifications" data-page="notifications">Notifications <span id="notificationDot" class="dot"></span></button>
+    <button class="nav" data-a="go" data-v="profile" data-page="profile">Profile</button>
+  </nav>
+  <div class="top-actions">
+    <button class="btn btn-gradient" id="soloModeToggle" data-a="solo">✦ Solo Mode: ON</button>
+    <button class="icon-btn" id="themeToggle" data-a="theme" title="Toggle theme">☾</button>
+  </div>
+</header>
+
+<main>
+  <section id="feed" class="page show">
+    <div class="hero">
+      <div>
+        <span style="font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.85">YOUR NEXT GREAT STORY STARTS HERE</span>
+        <h1>Go for the event.<br><span>Leave with your people.</span></h1>
+        <p>Discover events, meet people and make memories.</p>
+        <div class="hero-actions">
+          <button class="btn btn-white" data-a="explore">Explore events ↓</button>
+          <span style="font-size:12px;font-weight:700">✦ SOLO MODE IS A VIBE</span>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div class="hero-emoji">🧑‍🤝‍🧑</div>
+        <div class="hero-note">💜 Your people are out there</div>
+      </div>
+    </div>
+
+    <section id="eventArea">
+      <div class="sec-head">
+        <div>
+          <span style="font-size:12px;font-weight:700;color:var(--brand)">MADE FOR YOUR VIBE</span>
+          <h2>Find your next thing</h2>
+          <p class="muted">Discover events and people with similar interests.</p>
+        </div>
+        <button class="btn btn-outline" data-a="go" data-v="profile">Edit interests</button>
+      </div>
+      <div id="soloBanner"></div>
+      <div class="toolbar">
+        <input type="text" id="searchInput" class="search" placeholder="Search events, places or interests...">
+        <button type="button" id="searchBtn" class="btn btn-gradient">Search</button>
+        <button type="button" class="btn btn-outline" data-a="resetF">Clear</button>
+      </div>
+      <div id="categoryChips" class="chips"></div>
+      <div class="filters">
+        <select id="fCity" class="search"></select>
+        <select id="fWhen" class="search">
+          <option value="any">Any date</option>
+          <option value="today">Today</option>
+          <option value="week">Next 7 days</option>
+          <option value="wknd">Weekends</option>
+        </select>
+        <select id="fPrice" class="search">
+          <option value="any">Any price</option>
+          <option value="free">Free</option>
+          <option value="paid">Paid</option>
+        </select>
+        <select id="fSort" class="search">
+          <option value="soon">Soonest</option>
+          <option value="pop">Most popular</option>
+          <option value="az">A to Z</option>
+        </select>
+        <label class="chip"><input type="checkbox" id="fYou"> For my interests</label>
+      </div>
+      <p class="muted sm" id="count" style="margin-bottom:10px"></p>
+      <div id="eventGrid" class="grid"></div>
+    </section>
+  </section>
+
+  <section id="teams" class="page">
+    <div class="panel match">
+      <div>
+        <span style="font-size:12px;font-weight:700;color:var(--brand)">SOLO SQUAD MATCH</span>
+        <h2>Find your crew</h2>
+        <p class="muted">Find people with shared interests and create a squad.</p>
+      </div>
+      <div class="g6">
+        <button class="btn btn-outline" data-a="createSquadModal">＋ Create squad</button>
+        <button class="btn btn-gradient" data-a="find">✦ Find my crew</button>
+      </div>
+    </div>
+    <div class="toolbar" style="margin-top:18px">
+      <input type="text" id="codeIn" class="search" placeholder="Have a squad code? e.g. SQ101">
+      <button class="btn btn-outline" data-a="joinCode">Join with code</button>
+    </div>
+    <div class="sec-head"><h2>Your squads</h2></div>
+    <div id="squadList" class="grid"></div>
+    <div class="sec-head">
+      <div><h2>Open squads to join</h2><p class="muted">Squads with spots left. Join one and start chatting.</p></div>
+    </div>
+    <div id="openList" class="grid"></div>
+  </section>
+
+  <section id="chat" class="page">
+    <div class="panel chat-wrap">
+      <aside class="chat-side" id="chatSide"></aside>
+      <div class="chat-main" id="chatMain"></div>
+    </div>
+  </section>
+
+  <section id="notifications" class="page">
+    <div class="sec-head">
+      <h2>Notifications</h2>
+      <div class="g6">
+        <button class="btn btn-outline btn-sm" data-a="readAll">Mark all read</button>
+        <button class="btn btn-outline btn-sm" data-a="clearNotes">Clear all</button>
+      </div>
+    </div>
+    <div id="noteList" style="display:grid;gap:10px"></div>
+  </section>
+
+  <section id="profile" class="page">
+    <div class="sec-head"><h2>Your profile</h2></div>
+    <div id="profileBox"></div>
+  </section>
+</main>
+
+<div class="mbg" id="modal"><div class="mbox" id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const COL = ['#6c5ce7','#ee5a8f','#ff8a4c','#1fa97a','#3b82f6','#d97706'];
+const PEOPLE = ['Aarav','Meera','Kabir','Diya','Ishaan','Sana','Rohan','Tara'];
+const CITIES = ['Hyderabad','Bengaluru','Chennai','Mumbai','Delhi'];
+const EMO = ['👍','😂','🔥','❤️'];
+const REPLY = ['Sounds good! 🙌','I’m in 🙋','Can’t wait! 🔥','Let’s grab food after 🍜','Count me in!','Same here 😄'];
+const QUICK = ['Sounds good!','I’m in 🙋','Meet at the entrance?','Running 10 min late'];
+const T = new Date(); T.setHours(0,0,0,0);
+
+// 5 core featured events first + extra sample events for filtering
+const R = [
+  ['🎶','Indie Music Concert','City Park Amphitheatre','Hyderabad',1,'7:00 PM','Music',499],
+  ['💃','Street Dance Showcase','Pulse Studio Arena','Bengaluru',2,'6:00 PM','Dance',299],
+  ['💻','24h Campus Hackathon','Tech Hub, Block B','Hyderabad',3,'9:30 AM','Tech',0],
+  ['🛠️','Full-Stack Tech Workshop','Code Studio','Mumbai',4,'11:00 AM','Tech',199],
+  ['🏏','Sunday Turf Sports Fest','College Ground','Chennai',5,'4:00 PM','Sports',0],
+  ['🎸','Acoustic Sunset Jam','Hard Rock Arena','Bengaluru',6,'6:30 PM','Music',250],
+  ['🎬','Indie Film Screening','Regal Cinema','Delhi',0,'6:00 PM','Movies',250],
+  ['🎨','Sketch & Chai Jam','Brew Corner Cafe','Hyderabad',2,'5:00 PM','Art',0],
+  ['🍜','Street Food Crawl','Old City Lanes','Hyderabad',4,'6:00 PM','Food',350],
+  ['🎮','Gaming LAN Night','Pixel Cafe','Delhi',2,'8:00 PM','Gaming',150]
+];
+
+const EVENTS = R.map((r,i) => {
+  const d = new Date(T); d.setDate(d.getDate() + r[4]);
+  return { id:i+1, e:r[0], t:r[1], p:r[2], city:r[3], date:d, time:r[5], c:r[6], price:r[7], going:25+(i*31)%170 };
+});
+const CATS = ['All', ...new Set(EVENTS.map(e => e.c))];
+const OPEN = EVENTS.slice(0, 6).map((e,k) => ({
+  id:201+k, eid:e.id, code:'SQ'+(101+k), name:e.c+' Crew '+(k+1),
+  members:PEOPLE.slice(k%4, k%4+3), max:6
+}));
+
+const ev = id => EVENTS.find(e => e.id === +id);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const uid = () => Date.now() + Math.floor(Math.random()*9999);
+const dstr = d => new Date(d).toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
+const fmt = ts => new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const DEF = {
+  name:'', bio:'', vibe:'Chill', city:'Hyderabad', color:0,
+  interests:['Music','Dance','Tech','Sports'], solo:true,
+  squads:[], notes:[], active:null, tab:'chat', saved:[], going:[]
+};
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem('stEvents3') || '{}')); }
+catch { S = {...DEF}; }
+
+const F = { q:'', cat:'All', city:'All', when:'any', price:'any', sort:'soon', you:false };
+let openPickerId = null;
+
+const me = () => (S.name || '').trim() || 'You';
+const cur = () => S.squads.find(s => s.id === S.active) || S.squads[0] || null;
+const save = () => {
+  try { localStorage.setItem('stEvents3', JSON.stringify(S)); }
+  catch { toast('Storage is full. Delete some photo memories.'); }
+};
+function toast(m){
+  const t = $('#toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2400);
+}
+function note(m, icon='🔔'){
+  S.notes.unshift({ id:uid(), m, icon, ts:Date.now(), read:false });
+  save(); syncChrome();
+}
+function syncChrome(){
+  $('#notificationDot').classList.toggle('on', S.notes.some(n => !n.read));
+  $('#soloModeToggle').textContent = S.solo ? '✦ Solo Mode: ON' : 'Solo Mode: OFF';
+  $('#soloModeToggle').classList.toggle('btn-gradient', S.solo);
+  $('#soloModeToggle').classList.toggle('btn-outline', !S.solo);
+}
+const av = (n,i) => `<span class="av" style="background:${COL[i%COL.length]}">${esc((n||'?')[0].toUpperCase())}</span>`;
+const myav = () => av(me(), S.color);
+function modal(html){
+  $('#mbody').innerHTML = `<button class="x" data-a="close">✕</button>` + html;
+  $('#modal').classList.add('on');
+}
+function closeM(){ $('#modal').classList.remove('on'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeM(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+
+function go(p){
+  $$('.page').forEach(s => s.classList.toggle('show', s.id === p));
+  $$('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  ({feed:renderFeed, teams:renderSquads, chat:renderChat, notifications:renderNotes, profile:renderProfile}[p] || renderFeed)();
+  scrollTo({top:0, behavior:'smooth'});
+}
+
+function filteredEvents(){
+  const q = F.q.trim().toLowerCase();
+  const now = new Date(T);
+  const list = EVENTS.filter(e => {
+    if (F.cat !== 'All' && e.c !== F.cat) return false;
+    if (F.city !== 'All' && e.city !== F.city) return false;
+    if (F.price === 'free' && e.price > 0) return false;
+    if (F.price === 'paid' && e.price === 0) return false;
+    if (F.you && !S.interests.includes(e.c)) return false;
+    const diff = Math.round((e.date - now) / 86400000);
+    if (F.when === 'today' && diff !== 0) return false;
+    if (F.when === 'week' && (diff < 0 || diff > 7)) return false;
+    if (F.when === 'wknd' && ![0,6].includes(e.date.getDay())) return false;
+    if (q && !`${e.t} ${e.p} ${e.city} ${e.c}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (F.sort === 'pop') list.sort((a,b) => b.going - a.going);
+  else if (F.sort === 'az') list.sort((a,b) => a.t.localeCompare(b.t));
+  else list.sort((a,b) => a.date - b.date);
+  return list;
+}
+
+function renderFeed(){
+  $('#categoryChips').innerHTML = CATS.map(c =>
+    `<button class="chip ${c===F.cat?'on':''}" data-a="cat" data-v="${esc(c)}">${esc(c)}</button>`
+  ).join('');
+  $('#fCity').innerHTML = '<option value="All">All cities</option>' +
+    CITIES.map(c => `<option ${F.city===c?'selected':''}>${c}</option>`).join('');
+  const matchCount = OPEN.filter(o => !S.squads.some(s=>s.oid===o.id) && S.interests.includes(ev(o.eid).c)).length;
+  $('#soloBanner').innerHTML = S.solo
+    ? `<div class="banner"><span>✦ <b>Solo mode is on.</b> ${matchCount} open squad${matchCount===1?'':'s'} match your interests.</span><button class="btn btn-gradient btn-sm" data-a="go" data-v="teams">Browse squads</button></div>`
+    : `<div class="banner"><span>Solo mode is off. Turn it on anytime to get matched with solo crews.</span><button class="btn btn-outline btn-sm" data-a="solo">Turn ON</button></div>`;
+
+  const list = filteredEvents();
+  $('#count').textContent = `Showing ${list.length} event${list.length===1?'':'s'} · ${S.going.length} RSVP'd · ${S.saved.length} saved`;
+  $('#eventGrid').innerHTML = list.length ? list.map(e => {
+    const isSaved = S.saved.includes(e.id);
+    const isGoing = S.going.includes(e.id);
+    return `<article class="card ev">
+      <div class="top">
+        <span class="em">${e.e}</span>
+        <button class="heart" data-a="saveEv" data-v="${e.id}" title="Save">${isSaved?'♥':'♡'}</button>
+      </div>
+      <span class="badge">${esc(e.c)} · ${e.price===0?'Free':'₹'+e.price}</span>
+      <h3 data-a="evModal" data-v="${e.id}">${esc(e.t)}</h3>
+      <p class="muted sm">${esc(e.p)}, ${esc(e.city)}</p>
+      <p class="muted sm">${dstr(e.date)} · ${e.time} · ${e.going + (isGoing?1:0)} going</p>
+      <div class="row">
+        <button class="btn ${isGoing?'btn-outline':'btn-gradient'} btn-sm" data-a="goingEv" data-v="${e.id}">${isGoing?"Going ✓":"I'm going"}</button>
+        <button class="btn btn-outline btn-sm" data-a="squadForEv" data-v="${e.id}">Make squad</button>
+      </div>
+    </article>`;
+  }).join('') : `<div class="panel empty" style="grid-column:1/-1">No events match your filters. <button class="btn btn-outline btn-sm" data-a="resetF">Reset filters</button></div>`;
+}
+
+function makeSquadObj({name, code, eid, oid, members}){
+  const e = ev(eid) || EVENTS[0];
+  return {
+    id:uid(), oid:oid||null, code:(code||('SQ'+Math.floor(200+Math.random()*799))).toUpperCase(),
+    name:name || (e.c + ' Squad'), eid:e.id,
+    members:[...new Set([me(), ...(members || ['Aarav','Meera'])])],
+    pin:'',
+    msgs:[{ id:uid(), who:members?.[0]||'Aarav', text:`Welcome to ${name || e.c+' Squad'}! Excited for ${e.t}.`, ts:Date.now()-60000, react:{} }],
+    memories:[{ id:uid(), who:'Meera', text:'Pinned our meetup spot near the main gate.', emoji:'📍', img:'', ts:Date.now()-120000 }]
+  };
+}
+
+function joinOpenSquad(o){
+  if (S.squads.some(s => s.oid === o.id)) {
+    S.active = S.squads.find(s => s.oid === o.id).id;
+    save(); go('chat'); return;
+  }
+  const sq = makeSquadObj({ name:o.name, code:o.code, eid:o.eid, oid:o.id, members:o.members });
+  S.squads.unshift(sq); S.active = sq.id; S.tab = 'chat';
+  save(); note(`Joined ${sq.name} (${sq.code})`, '🙌'); toast(`Joined ${sq.name}!`); go('chat');
+}
+
+function renderSquads(){
+  $('#squadList').innerHTML = S.squads.length ? S.squads.map(sq => {
+    const e = ev(sq.eid);
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <b>${esc(sq.name)}</b><span class="badge">${esc(sq.code)}</span>
+      </div>
+      <p class="muted sm">${e?`${e.e} ${esc(e.t)} · ${esc(e.city)}`:'Custom squad'}</p>
+      <div class="stack">${sq.members.map((m,i)=>av(m,i)).join('')}</div>
+      <div class="g6" style="margin-top:auto">
+        <button class="btn btn-gradient btn-sm" data-a="openChat" data-v="${sq.id}">Open chat</button>
+        <button class="btn btn-outline btn-sm" data-a="leaveSquad" data-v="${sq.id}">Leave</button>
+      </div>
+    </div>`;
+  }).join('') : `<div class="panel empty" style="grid-column:1/-1">You haven't joined any squads yet. Click <b>Find my crew</b> or join an open squad below.</div>`;
+
+  $('#openList').innerHTML = OPEN.map(o => {
+    const e = ev(o.eid);
+    const joined = S.squads.some(s => s.oid === o.id);
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>${esc(o.name)}</b><span class="badge">${o.code}</span>
+      </div>
+      <p class="muted sm">${e.e} ${esc(e.t)} · ${esc(e.city)}</p>
+      <div class="stack">${o.members.map((m,i)=>av(m,i)).join('')} <span class="muted sm" style="margin-left:10px">${o.members.length}/${o.max}</span></div>
+      <button class="btn ${joined?'btn-outline':'btn-gradient'} btn-sm" style="margin-top:auto" data-a="joinOpen" data-v="${o.id}">${joined?'Open chat':'Join squad'}</button>
+    </div>`;
+  }).join('');
+}
+
+function renderChat(){
+  if (!S.squads.length){
+    $('#chatSide').innerHTML = `<p class="muted sm" style="padding:8px">No squads yet</p>`;
+    $('#chatMain').innerHTML = `<div class="empty"><h3>No squad chat yet</h3><p class="muted" style="margin:8px 0 16px">Create or join a squad to start chatting and saving memories.</p><button class="btn btn-gradient" data-a="go" data-v="teams">Go to Squads</button></div>`;
+    return;
+  }
+  const sq = cur();
+  S.active = sq.id;
+
+  $('#chatSide').innerHTML = `<p class="muted sm" style="padding:6px 10px;font-weight:700">YOUR SQUADS</p>` +
+    S.squads.map((s,i) => `<button class="squad-item ${s.id===sq.id?'active':''}" data-a="pickSquad" data-v="${s.id}">
+      ${av(s.name, i)}
+      <div style="min-width:0">
+        <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.name)}</div>
+        <div class="muted sm">${s.members.length} members · ${esc(s.code)}</div>
+      </div>
+    </button>`).join('');
+
+  const head = `<div class="chat-head">
+    <div>
+      <b>${esc(sq.name)}</b>
+      <div class="muted sm">${sq.members.map(esc).join(', ')} · Code: <b>${esc(sq.code)}</b></div>
+    </div>
+    <div class="tabs">
+      <button class="tab ${S.tab==='chat'?'on':''}" data-a="tab" data-v="chat">Chat</button>
+      <button class="tab ${S.tab==='memories'?'on':''}" data-a="tab" data-v="memories">Memories (${sq.memories.length})</button>
+    </div>
+  </div>`;
+
+  if (S.tab === 'memories'){
+    $('#chatMain').innerHTML = head + `
+      <form class="mem-form" id="memForm">
+        <input type="text" id="memText" placeholder="Write a squad memory (e.g. First hackathon demo!)">
+        <div class="g6" style="align-items:center">
+          <input type="file" id="memFile" accept="image/*" class="sm" style="flex:1">
+          <select id="memEmoji" class="search" style="min-width:80px;padding:8px">
+            <option>📸</option><option>🎉</option><option>🎶</option><option>💻</option><option>🍕</option>
+          </select>
+          <button class="btn btn-gradient btn-sm" type="submit">Add memory</button>
+        </div>
+        <div class="err" id="memErr"></div>
+      </form>
+      <div class="mem-grid">
+        ${sq.memories.length ? sq.memories.map(m => `<div class="mem">
+          ${m.img ? `<img src="${m.img}" alt="Memory" data-a="zoomImg" data-v="${m.id}">` : `<div class="pic">${esc(m.emoji||'📸')}</div>`}
+          <div class="b">
+            <div>${esc(m.text)}</div>
+            <div class="m">
+              <span>${esc(m.who)} · ${fmt(m.ts)}</span>
+              <button class="muted" data-a="delMem" data-v="${m.id}">✕</button>
+            </div>
+          </div>
+        </div>`).join('') : `<div class="empty" style="grid-column:1/-1">No memories yet. Add a note or photo above!</div>`}
+      </div>`;
+    return;
+  }
+
+  const msgsHtml = sq.msgs.map(m => {
+    const isMe = m.who === me();
+    let body = `<div>${esc(m.text)}</div>`;
+    if (m.poll){
+      const total = m.poll.opts.reduce((sum,o)=>sum+o.votes.length, 0);
+      body = `<b>📊 ${esc(m.poll.q)}</b>` + m.poll.opts.map((o,idx) => {
+        const pct = total ? Math.round(o.votes.length*100/total) : 0;
+        const mine = o.votes.includes(me());
+        return `<button class="opt" data-a="vote" data-v="${m.id}|${idx}"><span>${mine?'✓ ':''}${esc(o.label)}</span><b>${o.votes.length} (${pct}%)</b></button>`;
+      }).join('');
+    }
+    const reacts = Object.entries(m.react || {}).filter(([,u])=>u.length).map(([em,u]) =>
+      `<button class="${u.includes(me())?'mine':''}" data-a="react" data-v="${m.id}|${em}">${em} ${u.length}</button>`
+    ).join('');
+    const picker = openPickerId === m.id
+      ? `<div class="picker">${EMO.map(em=>`<button data-a="react" data-v="${m.id}|${em}">${em}</button>`).join('')}</div>` : '';
+
+    return `<div class="msg ${isMe?'me':''}">
+      ${!isMe?`<div class="who">${esc(m.who)}</div>`:''}
+      ${body}
+      ${reacts?`<div class="react">${reacts}</div>`:''}
+      ${picker}
+      <div class="g6" style="margin-top:4px;align-items:center">
+        <time>${fmt(m.ts)}</time>
+        <button class="sm" style="opacity:.75" data-a="picker" data-v="${m.id}">＋☺</button>
+        ${!m.poll?`<button class="sm" style="opacity:.75" data-a="pinMsg" data-v="${m.id}">Pin</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#chatMain').innerHTML = head +
+    (sq.pin ? `<div class="pin"><span>📌 <b>Pinned:</b> ${esc(sq.pin)}</span><button class="btn btn-outline btn-sm" data-a="unpin">Dismiss</button></div>` : '') +
+    `<div class="msgs" id="msgBox">${msgsHtml || `<div class="empty">Say hi to your squad!</div>`}</div>
+    <div class="typing" id="typing"></div>
+    <div class="tools">
+      <button data-a="pollModal">📊 Create poll</button>
+      <button data-a="icebreaker">✨ Icebreaker</button>
+      <button data-a="tab" data-v="memories">📸 Memories</button>
+    </div>
+    <div class="quick">${QUICK.map(q=>`<button data-a="quick" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <form class="composer" id="chatForm">
+      <textarea id="chatInput" placeholder="Message ${esc(sq.name)}... (Enter to send)"></textarea>
+      <button class="btn btn-gradient" type="submit">Send ➤</button>
+    </form>
+    <div class="safe">Meet only at public locations. Never share private information.</div>`;
+
+  const box = $('#msgBox');
+  if (box) box.scrollTop = box.scrollHeight;
+}
+
+function sendMsg(text){
+  const sq = cur(); if (!sq || !text.trim()) return;
+  sq.msgs.push({ id:uid(), who:me(), text:text.trim(), ts:Date.now(), react:{} });
+  save(); renderChat();
+  const typing = $('#typing');
+  if (typing) typing.textContent = `${pick(sq.members.filter(m=>m!==me()) || ['Aarav'])} is typing...`;
+  setTimeout(() => {
+    const target = S.squads.find(s => s.id === sq.id);
+    if (!target) return;
+    const sender = pick(target.members.filter(m=>m!==me()) || ['Meera']);
+    target.msgs.push({ id:uid(), who:sender, text:pick(REPLY), ts:Date.now(), react:{} });
+    save();
+    if ($('#chat').classList.contains('show') && S.active === target.id && S.tab === 'chat') renderChat();
+  }, 900);
+}
+
+function renderNotes(){
+  $('#noteList').innerHTML = S.notes.length ? S.notes.map(n =>
+    `<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;opacity:${n.read?.65:1}">
+      <div><b>${esc(n.icon)} ${esc(n.m)}</b><div class="muted sm">${fmt(n.ts)}</div></div>
+      ${!n.read?`<button class="btn btn-outline btn-sm" data-a="readOne" data-v="${n.id}">Mark read</button>`:''}
+    </div>`
+  ).join('') : `<div class="panel empty">No notifications yet. RSVP to an event or join a squad to get alerts.</div>`;
+}
+
+function renderProfile(){
+  const allCats = ['Music','Dance','Tech','Sports','Movies','Art','Food','Gaming'];
+  $('#profileBox').innerHTML = `<div class="panel" style="padding:24px;display:grid;gap:16px">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      ${myav()}
+      <div>
+        <span class="badge">YOUR st. EVENTS ID</span>
+        <h3 style="font-size:22px;margin-top:4px">${esc(me())}</h3>
+        <p class="muted sm">${esc(S.city)} · Vibe: ${esc(S.vibe)} · Solo Mode: ${S.solo?'ON':'OFF'}</p>
+      </div>
+    </div>
+    <form id="profileForm" style="display:grid;gap:12px">
+      <div class="toolbar" style="margin:0">
+        <input id="pName" class="search" placeholder="Your name" value="${esc(S.name)}">
+        <select id="pCity" class="search">${CITIES.map(c=>`<option ${S.city===c?'selected':''}>${c}</option>`).join('')}</select>
+        <select id="pVibe" class="search">${['Chill','Hype','Builder','Explorer'].map(v=>`<option ${S.vibe===v?'selected':''}>${v}</option>`).join('')}</select>
+      </div>
+      <input id="pBio" class="search" placeholder="Short bio..." value="${esc(S.bio)}">
+      <div class="g6" style="align-items:center">
+        <span class="muted sm">Avatar color:</span>
+        ${COL.map((c,i)=>`<button type="button" class="sw ${S.color===i?'on':''}" style="background:${c}" data-a="color" data-v="${i}"></button>`).join('')}
+      </div>
+      <div>
+        <div class="muted sm" style="margin-bottom:6px">Interests:</div>
+        <div class="chips">${allCats.map(c=>`<button type="button" class="chip ${S.interests.includes(c)?'on':''}" data-a="interest" data-v="${c}">${c}</button>`).join('')}</div>
+      </div>
+      <button class="btn btn-gradient" type="submit" style="width:max-content">Save profile</button>
+    </form>
+    <div class="grid" style="margin-top:8px">
+      <div class="card"><b>${S.going.length}</b><span class="muted sm">Events RSVP'd</span></div>
+      <div class="card"><b>${S.squads.length}</b><span class="muted sm">Active squads</span></div>
+      <div class="card"><b>${S.squads.reduce((a,s)=>a+s.memories.length,0)}</b><span class="muted sm">Memories saved</span></div>
+    </div>
+  </div>`;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const a = el.dataset.a, v = el.dataset.v;
+
+  if (a === 'go') go(v);
+  else if (a === 'explore') $('#eventArea').scrollIntoView({behavior:'smooth'});
+  else if (a === 'solo') { S.solo = !S.solo; save(); syncChrome(); renderFeed(); toast(S.solo?'Solo Mode ON':'Solo Mode OFF'); }
+  else if (a === 'theme') {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.dataset.theme = dark ? '' : 'dark';
+    el.textContent = dark ? '☾' : '☀';
+  }
+  else if (a === 'cat') { F.cat = v; renderFeed(); }
+  else if (a === 'resetF') {
+    Object.assign(F, {q:'',cat:'All',city:'All',when:'any',price:'any',sort:'soon',you:false});
+    $('#searchInput').value = ''; $('#fYou').checked = false; renderFeed();
+  }
+  else if (a === 'saveEv') {
+    const id = +v;
+    S.saved = S.saved.includes(id) ? S.saved.filter(x=>x!==id) : [...S.saved, id];
+    save(); renderFeed(); toast(S.saved.includes(id)?'Saved event':'Removed from saved');
+  }
+  else if (a === 'goingEv') {
+    const id = +v; const item = ev(id);
+    const add = !S.going.includes(id);
+    S.going = add ? [...S.going, id] : S.going.filter(x=>x!==id);
+    save(); renderFeed();
+    if (add) { note(`RSVP'd to ${item.t}`, '🎟️'); toast(`You're going to ${item.t}!`); }
+    else toast('RSVP removed');
+  }
+  else if (a === 'evModal') {
+    const item = ev(v); if (!item) return;
+    modal(`<h3>${item.e} ${esc(item.t)}</h3>
+      <p class="muted" style="margin:6px 0">${esc(item.p)}, ${esc(item.city)} · ${dstr(item.date)} · ${item.time}</p>
+      <p style="margin-bottom:14px">Category: <b>${esc(item.c)}</b> · Price: <b>${item.price===0?'Free':'₹'+item.price}</b></p>
+      <div class="g6">
+        <button class="btn btn-gradient btn-sm" data-a="goingEv" data-v="${item.id}">I'm going</button>
+        <button class="btn btn-outline btn-sm" data-a="squadForEv" data-v="${item.id}">Create squad</button>
+      </div>`);
+  }
+  else if (a === 'squadForEv') {
+    closeM();
+    const item = ev(v) || EVENTS[0];
+    const sq = makeSquadObj({ name:`${item.t} Crew`, eid:item.id, members:['Aarav','Diya'] });
+    S.squads.unshift(sq); S.active = sq.id; S.tab = 'chat';
+    save(); note(`Created squad for ${item.t}`, '🚀'); toast(`Squad created for ${item.t}!`); go('chat');
+  }
+  else if (a === 'createSquadModal') {
+    modal(`<h3>Create a squad</h3>
+      <form id="createSquadForm" style="display:grid;gap:10px;margin-top:12px">
+        <input id="sqName" class="search" placeholder="Squad name (e.g. Midnight Hackers)" required>
+        <select id="sqEvent" class="search">${EVENTS.map(e=>`<option value="${e.id}">${e.e} ${esc(e.t)} (${esc(e.city)})</option>`).join('')}</select>
+        <button class="btn btn-gradient" type="submit">Create & open chat</button>
+      </form>`);
+  }
+  else if (a === 'find') {
+    const match = EVENTS.find(e => S.interests.includes(e.c)) || EVENTS[0];
+    const sq = makeSquadObj({ name:`${match.c} Match Crew`, eid:match.id, members:[pick(PEOPLE), pick(PEOPLE)] });
+    S.squads.unshift(sq); S.active = sq.id; S.tab = 'chat';
+    save(); note(`Matched into ${sq.name}`, '✦'); toast(`Matched with ${sq.name}!`); go('chat');
+  }
+  else if (a === 'joinCode') {
+    const code = ($('#codeIn').value || '').trim().toUpperCase();
+    if (!code) return toast('Enter a squad code like SQ101');
+    const found = OPEN.find(o => o.code === code);
+    if (found) joinOpenSquad(found);
+    else {
+      const sq = makeSquadObj({ name:`Squad ${code}`, code, eid:1, members:['Kabir','Sana'] });
+      S.squads.unshift(sq); S.active = sq.id; S.tab = 'chat';
+      save(); toast(`Joined ${code}!`); go('chat');
+    }
+  }
+  else if (a === 'joinOpen') {
+    const o = OPEN.find(x => x.id === +v); if (o) joinOpenSquad(o);
+  }
+  else if (a === 'leaveSquad') {
+    S.squads = S.squads.filter(s => s.id !== +v);
+    if (S.active === +v) S.active = S.squads[0]?.id || null;
+    save(); renderSquads(); toast('Left squad');
+  }
+  else if (a === 'openChat') { S.active = +v; S.tab = 'chat'; save(); go('chat'); }
+  else if (a === 'pickSquad') { S.active = +v; save(); renderChat(); }
+  else if (a === 'tab') { S.tab = v; save(); renderChat(); }
+  else if (a === 'quick') sendMsg(v);
+  else if (a === 'icebreaker') sendMsg(pick([
+    'What’s one thing you’re excited about for this event?',
+    'Where should we grab coffee before it starts?',
+    'What song is on repeat for you right now?'
+  ]));
+  else if (a === 'picker') { openPickerId = openPickerId === +v ? null : +v; renderChat(); }
+  else if (a === 'react') {
+    const [mid, em] = v.split('|');
+    const m = cur()?.msgs.find(x => x.id === +mid); if (!m) return;
+    m.react = m.react || {};
+    const arr = m.react[em] || [];
+    m.react[em] = arr.includes(me()) ? arr.filter(u=>u!==me()) : [...arr, me()];
+    openPickerId = null; save(); renderChat();
+  }
+  else if (a === 'pinMsg') {
+    const sq = cur(), m = sq?.msgs.find(x => x.id === +v);
+    if (sq && m) { sq.pin = m.text; save(); renderChat(); toast('Message pinned'); }
+  }
+  else if (a === 'unpin') { const sq = cur(); if (sq) { sq.pin = ''; save(); renderChat(); } }
+  else if (a === 'pollModal') {
+    modal(`<h3>Create a squad poll</h3>
+      <form id="pollForm" style="display:grid;gap:10px;margin-top:12px">
+        <input id="pollQ" class="search" placeholder="Question (e.g. Where should we meet?)" required>
+        <input id="pollO1" class="search" placeholder="Option 1" value="Main entrance" required>
+        <input id="pollO2" class="search" placeholder="Option 2" value="Food court" required>
+        <button class="btn btn-gradient" type="submit">Post poll</button>
+      </form>`);
+  }
+  else if (a === 'vote') {
+    const [mid, idx] = v.split('|');
+    const m = cur()?.msgs.find(x => x.id === +mid); if (!m?.poll) return;
+    m.poll.opts.forEach(o => { o.votes = o.votes.filter(u => u !== me()); });
+    m.poll.opts[+idx].votes.push(me());
+    save(); renderChat();
+  }
+  else if (a === 'delMem') {
+    const sq = cur(); if (!sq) return;
+    sq.memories = sq.memories.filter(m => m.id !== +v);
+    save(); renderChat(); toast('Memory deleted');
+  }
+  else if (a === 'zoomImg') {
+    const m = cur()?.memories.find(x => x.id === +v);
+    if (m?.img) modal(`<h3>${esc(m.text)}</h3><img class="full" src="${m.img}" alt="Memory">`);
+  }
+  else if (a === 'readOne') { const n = S.notes.find(x=>x.id===+v); if (n) n.read = true; save(); syncChrome(); renderNotes(); }
+  else if (a === 'readAll') { S.notes.forEach(n=>n.read=true); save(); syncChrome(); renderNotes(); }
+  else if (a === 'clearNotes') { S.notes = []; save(); syncChrome(); renderNotes(); }
+  else if (a === 'color') { S.color = +v; renderProfile(); }
+  else if (a === 'interest') {
+    S.interests = S.interests.includes(v) ? S.interests.filter(x=>x!==v) : [...S.interests, v];
+    renderProfile();
+  }
+  else if (a === 'close') closeM();
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'chatForm'){
+    const inp = $('#chatInput'); sendMsg(inp.value); inp.value = '';
+  }
+  else if (e.target.id === 'memForm'){
+    const text = ($('#memText').value || '').trim();
+    const file = $('#memFile').files[0];
+    const emoji = $('#memEmoji').value;
+    const sq = cur(); if (!sq) return;
+    if (!text && !file) { $('#memErr').textContent = 'Add a caption or choose an image.'; return; }
+    $('#memErr').textContent = '';
+    const pushMem = img => {
+      sq.memories.unshift({ id:uid(), who:me(), text:text||'Photo memory', emoji, img:img||'', ts:Date.now() });
+      save(); renderChat(); toast('Memory added!');
+    };
+    if (file){
+      const reader = new FileReader();
+      reader.onload = () => pushMem(reader.result);
+      reader.readAsDataURL(file);
+    } else pushMem('');
+  }
+  else if (e.target.id === 'createSquadForm'){
+    const name = $('#sqName').value.trim();
+    const eid = +$('#sqEvent').value;
+    const sq = makeSquadObj({ name, eid, members:['Aarav','Meera'] });
+    S.squads.unshift(sq); S.active = sq.id; S.tab = 'chat';
+    save(); closeM(); note(`Created ${sq.name}`, '🚀'); toast(`Created ${sq.name}!`); go('chat');
+  }
+  else if (e.target.id === 'pollForm'){
+    const sq = cur(); if (!sq) return;
+    sq.msgs.push({
+      id:uid(), who:me(), text:'', ts:Date.now(), react:{},
+      poll:{ q:$('#pollQ').value.trim(), opts:[{label:$('#pollO1').value.trim(),votes:[me()]},{label:$('#pollO2').value.trim(),votes:[]}] }
+    });
+    save(); closeM(); renderChat(); toast('Poll posted!');
+  }
+  else if (e.target.id === 'profileForm'){
+    S.name = $('#pName').value.trim();
+    S.city = $('#pCity').value;
+    S.vibe = $('#pVibe').value;
+    S.bio = $('#pBio').value.trim();
+    save(); renderProfile(); toast('Profile saved!');
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.target.id === 'chatInput' && e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault(); $('#chatForm')?.requestSubmit();
+  }
+});
+
+$('#searchBtn').addEventListener('click', () => { F.q = $('#searchInput').value; renderFeed(); });
+$('#searchInput').addEventListener('input', e => { F.q = e.target.value; renderFeed(); });
+$('#fCity').addEventListener('change', e => { F.city = e.target.value; renderFeed(); });
+$('#fWhen').addEventListener('change', e => { F.when = e.target.value; renderFeed(); });
+$('#fPrice').addEventListener('change', e => { F.price = e.target.value; renderFeed(); });
+$('#fSort').addEventListener('change', e => { F.sort = e.target.value; renderFeed(); });
+$('#fYou').addEventListener('change', e => { F.you = e.target.checked; renderFeed(); });
+
+syncChrome();
+renderFeed();
+</script>
+</body>
+</html>
